@@ -40,7 +40,7 @@ It asks for your groups, installs everything and builds an iPhone shortcut with 
 
 - macOS 13 or newer, with iCloud Drive on
 - An iPhone signed in to the same Apple ID (only for saving from the phone)
-- Python 3.10 or newer
+- Python 3.10 to 3.13
 - Xcode command line tools (`xcode-select --install`)
 - `ffmpeg` and `yt-dlp` (`brew install ffmpeg yt-dlp`)
 - Claude Code or the Claude desktop app

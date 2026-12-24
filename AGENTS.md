@@ -14,7 +14,7 @@ built, so tell them they can add more later by asking you to rebuild it.
 
 ## 2. Check what is missing
 
-Rewind needs a Mac on macOS 13 or newer, iCloud Drive, Python 3.10 or newer, `swiftc` (`xcode-select --install`),
+Rewind needs a Mac on macOS 13 or newer, iCloud Drive, Python 3.10 to 3.13, `swiftc` (`xcode-select --install`),
 `ffmpeg` and `yt-dlp`. Say what is missing and ask before installing it.
 
 ## 3. Install
