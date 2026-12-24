@@ -1,15 +1,17 @@
 """Plays the shortcut's steps with pretend taps. It cannot check iPhone permissions."""
 import re
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from rewind.store import Store
 from rewind.worker import parse
 
 LINK = "https://www.instagram.com/reel/ABC/?igsh=1"
 
 
-def actions():
+def built():
     found = {}
     try:
         source = (Path(__file__).parent.parent / "shortcut/build.py")
@@ -17,7 +19,7 @@ def actions():
         exec(code, found := {"__name__": "test", "__file__": str(source)})
     except SystemExit:
         pass
-    return found["actions"]
+    return found
 
 
 def play(steps, taps, typed, files, link=LINK):
@@ -97,7 +99,8 @@ NOTE, NEW = "📝 Add a note", "➕ New group"
 class Shortcut(unittest.TestCase):
     def setUp(self):
         with mock.patch("rewind.store.Store.phone_names", return_value=["Content ideas", "Content tips"]):
-            self.steps, self.files = actions(), {}
+            self.built = built()
+            self.steps, self.files = self.built["actions"], {}
 
     def share(self, taps, typed=(), **more):
         return play(self.steps, taps, typed, self.files, **more)
@@ -116,6 +119,15 @@ class Shortcut(unittest.TestCase):
         touching = [s["WFWorkflowActionIdentifier"] for s in self.steps if "file" in s["WFWorkflowActionIdentifier"]
                     or "documentpicker" in s["WFWorkflowActionIdentifier"]]
         self.assertEqual(touching, ["is.workflow.actions.documentpicker.save"])
+
+    def test_groups_named_when_building(self):
+        with tempfile.TemporaryDirectory() as folder, Store(Path(folder) / "t.db") as store:
+            store.create_group("Recipes")
+            store.add_alias("Recipes", "Cooking")
+            groups = self.built["phone_groups"](store, ["Content tips", "Content ideas", "cooking"])
+            self.assertEqual(groups, ["Content tips", "Content ideas", "Recipes"])
+            self.assertEqual(self.built["phone_groups"](store, ["Gym"])[0], "Gym")
+            self.assertEqual(len(store.list_groups()["groups"]), 4)
 
     def test_opened_without_a_link_saves_nothing(self):
         self.assertEqual(self.share([], link=""), ([], []))

@@ -26,6 +26,16 @@ Then ask Claude things like:
 - "Fill in the details for my new saves."
 - "Make a group called Gift ideas."
 
+## Let your AI set it up
+
+Paste this into Claude Code, or another AI that can run commands on your Mac:
+
+```
+Set up Rewind for me from https://github.com/statiiiix/rewind. Read AGENTS.md and follow it. Ask me which groups I want before you build the iPhone shortcut.
+```
+
+It asks for your groups, installs everything and builds an iPhone shortcut with your own list. To do it by hand, read on.
+
 ## You need
 
 - macOS 13 or newer, with iCloud Drive on
@@ -72,11 +82,17 @@ with your own folder path, then restart Claude:
 
 ### The iPhone shortcut
 
-1. Ask Claude to create your groups first. The phone's list is fixed when the shortcut is built.
-2. Run `.venv/bin/python shortcut/build.py`. It makes `shortcut/Rewind.shortcut`.
-3. AirDrop that file to your iPhone and add it.
+1. Build it with the groups you want, in the order you want them:
 
-The signed file may carry your contact details, so keep it to yourself.
+   ```bash
+   .venv/bin/python shortcut/build.py "Recipes" "Places to visit" "Things to buy"
+   ```
+
+2. AirDrop `shortcut/Rewind.shortcut` to your iPhone and add it.
+3. The first time you save something, tap **Always Allow**.
+
+The list on the phone is fixed when the shortcut is built. To add a group, run it again with the new name and replace
+the shortcut on your iPhone. The file is signed as yours and can identify you, so everyone should build their own.
 
 If it will not import, make a shortcut called "Rewind", turn on **Show in Share Sheet**, and have it save a text
 file to `Shortcuts/Rewind/Inbox/` with a unique name and these lines:

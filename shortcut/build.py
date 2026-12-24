@@ -1,4 +1,9 @@
-"""Builds "Rewind.shortcut" for the iPhone share menu."""
+"""Builds "Rewind.shortcut" for the iPhone share menu.
+
+    python shortcut/build.py "Recipes" "Places to visit"
+
+Names that are not groups yet are created. They come first in the phone's list, in the order given,
+followed by any other groups. With no names, it uses the groups that already exist."""
 import plistlib
 import subprocess
 import sys
@@ -6,7 +11,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from rewind.store import Store
+from rewind.store import RewindError, Store
 
 HERE = Path(__file__).parent
 actions = []
@@ -83,8 +88,20 @@ def save():
 
 # The list is fixed when this is built. The shortcut touches exactly one file, the save itself,
 # because the iPhone can ask permission for every file it reads or writes.
+def phone_groups(store, wanted):
+    for name in wanted:
+        if not store.find_group(name):
+            store.create_group(name, confirmed_different=True)  # the user listed them, so they are separate
+    return list(dict.fromkeys([store.find_group(n)["name"] for n in wanted] + store.phone_names()))
+
+
 with Store() as store:
-    GROUPS = store.phone_names() or ["Cooking"]
+    try:
+        GROUPS = phone_groups(store, sys.argv[1:] if __name__ == "__main__" else [])
+    except RewindError as e:
+        sys.exit(str(e))
+if not GROUPS:
+    sys.exit('Which groups should the phone show? For example: build.py "Recipes" "Places to visit"')
 NOTE, NEW = "📝 Add a note", "➕ New group"
 setvar("Link", out(add("gettext", WFTextActionText=text({"Type": "ExtensionInput"})), "Text"))
 when_contains("Link", "http", save, lambda: add(
@@ -107,3 +124,4 @@ raw.write_bytes(plistlib.dumps({
 subprocess.run(["shortcuts", "sign", "--mode", "people-who-know-me", "--input", str(raw),
                 "--output", str(HERE / "Rewind.shortcut")], check=True, timeout=60)
 raw.unlink()
+print("Built", HERE / "Rewind.shortcut", "with these groups:", ", ".join(GROUPS))
