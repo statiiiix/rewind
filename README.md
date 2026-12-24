@@ -1,0 +1,123 @@
+# Rewind
+
+![How long was that marinade again? The sound of a saved reel, with the answer picked out: "Leave it for at least an hour."](docs/cover.png)
+
+Save reels, videos and posts from your iPhone, then ask Claude about them later.
+
+Rewind is an [MCP](https://modelcontextprotocol.io) server that runs on your Mac. It keeps every link in a group
+you choose, writes down what is said, reads the text on screen, and lets Claude search all of it. There is no account
+to make and no server to pay for.
+
+## How it works
+
+![Share it from your iPhone, iCloud holds it, your Mac reads it, you ask Claude](docs/how-it-works.png)
+
+Speech is written down on your Mac with Whisper, and on-screen text is read with macOS Vision. Carousels are read slide
+by slide. Each group can remember its own details, such as ingredients and time for recipes, or city and price for places.
+
+![On the phone: tap Share, then Rewind, and pick a group](docs/phone.png)
+
+Then ask Claude things like:
+
+- "What did I save about hooks?"
+- "Which dinner recipes have I not tried yet?"
+- "Fill in the details for my new saves."
+- "Make a group called Gift ideas."
+
+## You need
+
+- macOS 13 or newer, with iCloud Drive on
+- An iPhone signed in to the same Apple ID (only for saving from the phone)
+- Python 3.10 or newer
+- Xcode command line tools (`xcode-select --install`)
+- `ffmpeg` and `yt-dlp` (`brew install ffmpeg yt-dlp`)
+- Claude Code or the Claude desktop app
+
+## Set up
+
+```bash
+git clone https://github.com/statiiiix/rewind.git && cd rewind
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Download the speech model once (about 1.6 GB):
+
+```bash
+.venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('mobiuslabsgmbh/faster-whisper-large-v3-turbo', device='cpu', compute_type='int8')"
+```
+
+Install the background job and connect Claude Code:
+
+```bash
+PYTHON="$PWD/.venv/bin/python" ./install.sh
+```
+
+For the Claude desktop app, add this to `~/Library/Application Support/Claude/claude_desktop_config.json`,
+with your own folder path, then restart Claude:
+
+```json
+{
+  "mcpServers": {
+    "rewind": {
+      "command": "/path/to/rewind/.venv/bin/python",
+      "args": ["-m", "rewind.server"],
+      "env": { "PYTHONPATH": "/path/to/rewind" }
+    }
+  }
+}
+```
+
+### The iPhone shortcut
+
+1. Ask Claude to create your groups first. The phone's list is fixed when the shortcut is built.
+2. Run `.venv/bin/python shortcut/build.py`. It makes `shortcut/Rewind.shortcut`.
+3. AirDrop that file to your iPhone and add it.
+
+The signed file may carry your contact details, so keep it to yourself.
+
+If it will not import, make a shortcut called "Rewind", turn on **Show in Share Sheet**, and have it save a text
+file to `Shortcuts/Rewind/Inbox/` with a unique name and these lines:
+
+```
+url: (Shortcut Input)
+group: (a group name)
+note: (optional)
+```
+
+## Good to know
+
+- Saving from the phone works while the Mac is asleep. The link waits in iCloud until the Mac wakes.
+- A short reel takes about a minute to transcribe on an older Intel Mac.
+- TikTok is unreliable: video details sometimes fail and are retried, and photo posts keep only the link and your note.
+- It reads public posts only, and is meant for your own personal use. Follow the rules of the sites you save from.
+
+## Privacy
+
+Your saves stay in `~/Library/Application Support/Rewind/rewind.db` on your Mac. Links from the phone pass through
+your own iCloud Drive. The Mac downloads each post from its site, and when you ask Claude about a save,
+that text is sent to Claude like anything else in your chat.
+
+## Inside
+
+| File | Job |
+| --- | --- |
+| `rewind/server.py` | The six tools Claude uses |
+| `rewind/worker.py` | Background job that brings in phone saves, downloads and transcribes |
+| `rewind/media.py` | Downloading, speech and on-screen text |
+| `rewind/store.py` | Database, groups and search |
+| `shortcut/build.py` | Builds the iPhone shortcut |
+| `install.sh` | Sets up the background job. Safe to run again |
+
+Tests: `python3 -m unittest`. The log is `worker.log`, beside the database.
+
+## Remove it
+
+```bash
+launchctl bootout gui/$UID/local.rewind; rm ~/Library/LaunchAgents/local.rewind.plist
+claude mcp remove rewind -s user
+```
+
+## License
+
+[MIT](LICENSE)
