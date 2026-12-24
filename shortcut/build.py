@@ -89,7 +89,7 @@ def save():
 # The list is fixed when this is built. The shortcut touches exactly one file, the save itself,
 # because the iPhone can ask permission for every file it reads or writes.
 def phone_groups(store, wanted):
-    for name in wanted:
+    for name in reversed(wanted):  # newest shows first, so this keeps their order on a rebuild
         if not store.find_group(name):
             store.create_group(name, confirmed_different=True)  # the user listed them, so they are separate
     return list(dict.fromkeys([store.find_group(n)["name"] for n in wanted] + store.phone_names()))

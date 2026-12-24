@@ -126,7 +126,7 @@ class Shortcut(unittest.TestCase):
             store.add_alias("Recipes", "Cooking")
             groups = self.built["phone_groups"](store, ["Content tips", "Content ideas", "cooking"])
             self.assertEqual(groups, ["Content tips", "Content ideas", "Recipes"])
-            self.assertEqual(self.built["phone_groups"](store, ["Gym"])[0], "Gym")
+            self.assertEqual(self.built["phone_groups"](store, ["Gym"])[:3], ["Gym", "Content tips", "Content ideas"])
             self.assertEqual(len(store.list_groups()["groups"]), 4)
 
     def test_opened_without_a_link_saves_nothing(self):
