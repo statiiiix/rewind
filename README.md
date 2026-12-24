@@ -1,8 +1,8 @@
 # Rewind
 
-![How long was that marinade again? The sound of a saved reel, with the answer picked out: "Leave it for at least an hour."](docs/cover.png)
-
 Save reels, videos and posts from your iPhone, then ask Claude about them later.
+
+![Three iPhone screens: Rewind in the share sheet, the list of groups, and a notification saying the post was saved to Content tips](docs/screens.png)
 
 Rewind is an [MCP](https://modelcontextprotocol.io) server that runs on your Mac. It keeps every link in a group
 you choose, writes down what is said, reads the text on screen, and lets Claude search all of it. There is no account
@@ -10,12 +10,14 @@ to make and no server to pay for.
 
 ## How it works
 
-![Share it from your iPhone, iCloud holds it, your Mac reads it, you ask Claude](docs/how-it-works.png)
+1. On your iPhone, tap Share on any post and choose Rewind.
+2. Pick a group. Add a note if you want one.
+3. The link waits in iCloud Drive until your Mac picks it up, even if the Mac is asleep.
+4. Your Mac downloads the post, writes down what is said and reads the text on screen.
+5. Ask Claude about it whenever you like.
 
 Speech is written down on your Mac with Whisper, and on-screen text is read with macOS Vision. Carousels are read slide
 by slide. Each group can remember its own details, such as ingredients and time for recipes, or city and price for places.
-
-![On the phone: tap Share, then Rewind, and pick a group](docs/phone.png)
 
 Then ask Claude things like:
 
